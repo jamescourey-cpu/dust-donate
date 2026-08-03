@@ -1,0 +1,19 @@
+{
+  "name": "dust-donate-contracts",
+  "version": "0.1.0",
+  "description": "Dust donation aggregation contracts for low-fee chains",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:amoy": "hardhat run deploy.js --network polygonAmoy",
+    "deploy:polygon": "hardhat run deploy.js --network polygon",
+    "deploy:arb": "hardhat run deploy.js --network arbitrumSepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0"
+  }
+}
