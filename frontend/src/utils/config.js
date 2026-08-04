@@ -5,7 +5,7 @@ export const POLYGON_AMOY = {
   chainId: 80002,
   aggregatorAddress: '0xBdaf11C2476D0f086cC199c87586253884fed7aa', // Polygon Amoy deployment
   explorer: 'https://amoy.polygonscan.com',
-  rpcUrl: 'https://rpc-amoy.polygon.technology/',
+  rpcUrl: 'https://polygon-amoy.drpc.org',
   name: 'Polygon Amoy',
   nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
 };
@@ -36,7 +36,7 @@ export const KNOWN_TOKENS = {
     logo: 'https://cryptologos.cc/logos/usd-coin-usdc-logo.svg',
   },
   // PoS WETH (Polygon mapped token)
-  '0x52eF3d68BaB452a294342DC3e5f464d7f610f72E': {
+  '0x52ef3d68bab452a294342dc3e5f464d7f610f72e': {
     symbol: 'WETH',
     name: 'Wrapped Ether',
     decimals: 18,

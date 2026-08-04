@@ -1,7 +1,8 @@
-import { useAccount, useBalance, useReadContract, useWriteContract, usePublicClient } from 'wagmi';
-import { erc20Abi, isAddress, formatUnits, parseUnits } from 'viem';
+import { useAccount } from 'wagmi';
+import { createPublicClient, formatUnits, http } from 'viem';
+import { polygonAmoy } from 'viem/chains';
 import { useState, useEffect, useCallback } from 'react';
-import { ACTIVE_CHAIN, KNOWN_TOKENS, AGGREGATOR_ABI, SWEEP_THRESHOLD_DISPLAY } from '../utils/config.js';
+import { ACTIVE_CHAIN, KNOWN_TOKENS } from '../utils/config.js';
 
 // Minimal ERC20 ABI for balanceOf + symbol + decimals
 const MIN_ERC20 = [
@@ -10,18 +11,16 @@ const MIN_ERC20 = [
   { inputs: [], name: 'decimals', outputs: [{ internalType: 'uint8', name: '', type: 'uint8' }], stateMutability: 'view', type: 'function' },
 ];
 
+const publicClient = createPublicClient({
+  chain: polygonAmoy,
+  transport: http(ACTIVE_CHAIN.rpcUrl),
+});
+
 export default function useDustScanner() {
   const { address, isConnected } = useAccount();
-  const publicClient = usePublicClient({ chainId: ACTIVE_CHAIN.chainId });
   const [dustTokens, setDustTokens] = useState([]);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState(null);
-
-  // Native POL balance
-  const { data: nativeBalance } = useBalance({
-    address,
-    chainId: ACTIVE_CHAIN.chainId,
-  });
 
   // Pre-configured known token addresses
   const knownTokenAddresses = Object.entries(KNOWN_TOKENS)
@@ -29,7 +28,7 @@ export default function useDustScanner() {
     .map(([addr]) => addr);
 
   const scan = useCallback(async () => {
-    if (!isConnected || !address || !publicClient) return;
+    if (!isConnected || !address) return;
     setScanning(true);
     setError(null);
 
@@ -37,16 +36,18 @@ export default function useDustScanner() {
       const results = [];
 
       // 1) Native token (POL)
-      if (nativeBalance && nativeBalance.value > 0n) {
-        const nativeValue = parseFloat(nativeBalance.formatted);
+      const nativeBalance = await publicClient.getBalance({ address });
+      if (nativeBalance > 0n) {
+        const nativeFormatted = formatUnits(nativeBalance, ACTIVE_CHAIN.nativeCurrency.decimals);
+        const nativeValue = parseFloat(nativeFormatted);
         if (nativeValue < 10) { // under $10 = dust territory
           results.push({
             address: 'native',
             symbol: 'POL',
             name: 'Polygon',
             decimals: 18,
-            balance: nativeBalance.value,
-            balanceFormatted: nativeBalance.formatted,
+            balance: nativeBalance,
+            balanceFormatted: nativeFormatted,
             usdEstimate: nativeValue * 0.7, // rough POL price estimate
             isDonatable: true,
           });
@@ -94,7 +95,7 @@ export default function useDustScanner() {
     } finally {
       setScanning(false);
     }
-  }, [address, isConnected, publicClient, nativeBalance]);
+  }, [address, isConnected]);
 
   useEffect(() => {
     if (isConnected) scan();
